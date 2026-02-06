@@ -1,0 +1,40 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: fee-service
+  datasource:
+    url: jdbc:h2:mem:feesdb;DB_CLOSE_DELAY=-1
+    driverClassName: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    defer-datasource-initialization: true
+    properties:
+      hibernate:
+        format_sql: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+clients:
+  student-service:
+    base-url: http://localhost:8081
+
+resilience4j:
+  retry:
+    instances:
+      studentService:
+        maxAttempts: 3
+        waitDuration: 300ms
+  circuitbreaker:
+    instances:
+      studentService:
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 5s
